@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار التناظر اللفظي (نموذج ب) - أ/ عبدالعزيز الفيفي</title>
+    <style>
+        :root { --primary: #2c3e50; --accent: #d4af37; --blue: #3498db; --success: #27ae60; --danger: #e74c3c; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .quiz-container { background: white; width: 100%; max-width: 650px; padding: 30px; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.15); border-top: 10px solid var(--primary); position: relative; overflow: hidden; }
+        .header-info { text-align: right; margin-bottom: 25px; padding: 15px; background: #fdfcf0; border-radius: 15px; border-right: 6px solid var(--accent); }
+        .teacher-name { color: #b8860b; font-size: 1.3rem; font-weight: 900; margin-bottom: 5px; }
+        .school-info { color: var(--blue); font-size: 1.1rem; font-weight: bold; }
+        .timer-circle { width: 55px; height: 55px; border-radius: 50%; border: 4px solid var(--blue); display: flex; align-items: center; justify-content: center; font-weight: bold; position: absolute; left: 30px; top: 30px; color: var(--blue); background: white; }
+        input { width: 100%; padding: 15px; margin: 20px 0; border: 2px solid #ddd; border-radius: 12px; font-size: 1.1rem; text-align: center; outline: none; }
+        button { background: var(--blue); color: white; border: none; padding: 16px 25px; border-radius: 12px; cursor: pointer; font-size: 1.2rem; width: 100%; font-weight: bold; }
+        .question-text { font-size: 1.7rem; margin: 45px 0 25px; font-weight: bold; color: var(--primary); text-align: center; }
+        .option { border: 2px solid #eee; padding: 18px; margin: 12px 0; border-radius: 15px; cursor: pointer; transition: 0.2s; text-align: right; font-size: 1.15rem; background: #fff; }
+        .option:hover { border-color: var(--blue); background: #f0faff; }
+        .review-item { text-align: right; padding: 18px; margin: 12px 0; border-radius: 12px; background: #fff; border: 1px solid #eee; }
+        .correct-ans { color: var(--success); font-weight: bold; }
+        .wrong-ans { color: var(--danger); text-decoration: line-through; }
+        .final-signature { margin-top: 35px; padding: 25px; background: #f8fbff; border-radius: 18px; text-align: center; border: 1px dashed var(--blue); }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+<div class="quiz-container">
+    <div id="already-done" class="hidden">
+        <h2 style="color: var(--danger);">🚫 عذراً!</h2>
+        <p>لقد أتممت هذا الاختبار (نموذج ب) مسبقاً.</p>
+        <div id="prev-score" style="font-size: 2.5rem; color: var(--blue); margin: 20px 0; font-weight: 900;"></div>
+        <div class="final-signature">
+            <div class="teacher-name">👨‍🏫 أ / عبدالعزيز الفيفي</div>
+            <div class="school-info">🏫 ثانوية الأمير عبدالمجيد</div>
+        </div>
+    </div>
+    <div id="start-screen">
+        <div class="header-info">
+            <div class="teacher-name">👨‍🏫 أ / عبدالعزيز الفيفي</div>
+            <div class="school-info">🏫 ثانوية الأمير عبدالمجيد</div>
+            <div style="color: var(--danger); font-weight: bold;">📝 نموذج (ب)</div>
+        </div>
+        <h2 style="text-align: center;">اختبار التناظر اللفظي التفاعلي</h2>
+        <p style="text-align: center;">لديك <strong>30 ثانية</strong> لكل سؤال ⏱️</p>
+        <input type="text" id="student-name" placeholder="أدخل اسمك الثلاثي هنا ✏️">
+        <button onclick="startQuiz()">ابدأ نموذج (ب) الآن 🚀</button>
+    </div>
+    <div id="game-screen" class="hidden">
+        <div class="timer-circle" id="timer">30</div>
+        <div id="question-info" style="color: #7f8c8d; text-align: center; margin-top: 10px; font-weight: bold;"></div>
+        <div class="question-text" id="question"></div>
+        <div id="options"></div>
+    </div>
+    <div id="result-screen" class="hidden">
+        <h2 id="congrats-msg" style="color: var(--success);">🎊 عمل رائع!</h2>
+        <div style="font-size: 3.5rem; color: var(--blue); margin: 15px 0; font-weight: 900; text-align: center;" id="final-score"></div>
+        <h3 style="border-bottom: 3px solid #f0f0f0; padding-bottom: 10px;">📊 مراجعة نتائجك (نموذج ب):</h3>
+        <div id="review-container"></div>
+        <div class="final-signature">
+            <div class="teacher-name">👨‍🏫 أ / عبدالعزيز الفيفي</div>
+            <div class="school-info">🏫 ثانوية الأمير عبدالمجيد</div>
+        </div>
+    </div>
+</div>
+<script>
+    const questions = [
+        { q: "أسد : عرين", opts: ["صقر : وكر", "جمل : صحراء", "خيل : سرج", "نحل : عسل"], c: 0 },
+        { q: "سحاب : مطر", opts: ["نار : دخان", "شمس : ضياء", "كتاب : ورق", "بحر : سمك"], c: 0 },
+        { q: "غرفة : منزل", opts: ["فصل : مدرسة", "غابة : شجرة", "شارع : مدينة", "طائرة : مطار"], c: 0 },
+        { q: "قلب : ضخ", opts: ["عين : رؤية", "يد : لمس", "رجل : مشي", "لسان : تذوق"], c: 0 },
+        { q: "صيف : حر", opts: ["شتاء : برد", "خريف : ربيع", "ليل : قمر", "فجر : صلاة"], c: 0 },
+        { q: "طبيب : سماعة", opts: ["نجار : منشار", "مهندس : بناء", "فلاح : أرض", "جندي : وطن"], c: 0 },
+        { q: "ورد : عطر", opts: ["نار : حرارة", "ذهب : ثمن", "ثلج : ماء", "شمس : كوكب"], c: 0 },
+        { q: "اجتهاد : نجاح", opts: ["إهمال : فشل", "قراءة : كتاب", "ركض : تعب", "أكل : جوع"], c: 0 },
+        { q: "سفينة : مرساة", opts: ["سيارة : كوابح", "طائرة : جناح", "قطار : سكة", "دراجة : مقود"], c: 0 },
+        { q: "نخلة : رطب", opts: ["بقرة : حليب", "شجرة : غصن", "نحلة : خلية", "سمكة : بحر"], c: 0 }
+    ];
+    let current = 0, score = 0, name = "", userAnswers = [], timeLeft = 30, timerInterval;
+    window.onload = () => {
+        const saved = localStorage.getItem('quiz_fifi_model_b_v2');
+        if(saved) {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('already-done').classList.remove('hidden');
+            document.getElementById('prev-score').innerText = `نتيجتك: ${saved}`;
+        }
+    };
+    function startQuiz() {
+        name = document.getElementById('student-name').value;
+        if(name.trim().length < 5) return alert("فضلاً أدخل اسمك الثلاثي ✨");
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        showQuestion();
+    }
+    function showQuestion() {
+        clearInterval(timerInterval);
+        timeLeft = 30;
+        document.getElementById('timer').innerText = timeLeft;
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = timeLeft;
+            if(timeLeft <= 0) next(-1);
+        }, 1000);
+        const q = questions[current];
+        document.getElementById('question-info').innerText = `السؤال ${current + 1} من ${questions.length}`;
+        document.getElementById('question').innerText = q.q;
+        const container = document.getElementById('options');
+        container.innerHTML = '';
+        q.opts.forEach((opt, i) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerText = opt;
+            div.onclick = () => next(i);
+            container.appendChild(div);
+        });
+    }
+    function next(idx) {
+        userAnswers.push(idx);
+        if(idx === questions[current].c) score++;
+        current++;
+        if(current < questions.length) showQuestion(); else showResults();
+    }
+    function showResults() {
+        clearInterval(timerInterval);
+        const res = `${score} / ${questions.length}`;
+        localStorage.setItem('quiz_fifi_model_b_v2', res);
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('congrats-msg').innerText = `🎉 أحسنت يا ${name}`;
+        document.getElementById('final-score').innerText = res;
+        const container = document.getElementById('review-container');
+        questions.forEach((q, i) => {
+            const ok = userAnswers[i] === q.c;
+            container.innerHTML += `<div class="review-item" style="border-right: 6px solid ${ok ? '#27ae60' : '#e74c3c'}"><strong>🔸 ${q.q}</strong><br>إجابتك: ${userAnswers[i] === -1 ? '⏳ انتهى الوقت' : q.opts[userAnswers[i]]}<br>${!ok ? `الصح: ✅ ${q.opts[q.c]}` : ''}</div>`;
+        });
+    }
+</script>
+</body>
+</html>
